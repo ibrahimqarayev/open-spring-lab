@@ -1,7 +1,9 @@
 package com.openspringlab.ecommerce.controller;
 
+import com.openspringlab.ecommerce.dto.common.PagedResponse;
 import com.openspringlab.ecommerce.dto.product.CreateProductRequest;
 import com.openspringlab.ecommerce.dto.product.ProductResponse;
+import com.openspringlab.ecommerce.dto.product.ProductSearchCriteria;
 import com.openspringlab.ecommerce.dto.product.UpdateProductRequest;
 import com.openspringlab.ecommerce.service.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -18,9 +21,26 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public ResponseEntity<List<ProductResponse>> getAllProducts() {
-        List<ProductResponse> products = productService.getAll();
-        return ResponseEntity.ok(products);
+    public ResponseEntity<PagedResponse<ProductResponse>> getProducts(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+        ProductSearchCriteria criteria = ProductSearchCriteria.builder()
+                .keyword(keyword)
+                .category(category)
+                .minPrice(minPrice)
+                .maxPrice(maxPrice)
+                .page(page)
+                .size(size)
+                .sortBy(sortBy)
+                .direction(direction)
+                .build();
+        return ResponseEntity.ok(productService.searchProducts(criteria));
     }
 
     @GetMapping("/{id}")

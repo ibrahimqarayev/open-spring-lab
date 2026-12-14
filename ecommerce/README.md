@@ -56,6 +56,91 @@ cd ecommerce
 mvn spring-boot:run
 ```
 
+---
+
+## 📚 Product API Endpoints
+
+Base URL: `http://localhost:8080`
+
+### 1. List / Search Products (Paginated)
+
+`GET /products`
+
+Supports optional keyword search, category filtering, price range filtering, pagination, and sorting.
+
+#### Query Parameters
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `keyword` | `string` | No | — | Case-insensitive partial match against product name |
+| `category` | `string` | No | — | Case-insensitive match against category name |
+| `minPrice` | `decimal` | No | — | Minimum product price (inclusive, `>= 0`) |
+| `maxPrice` | `decimal` | No | — | Maximum product price (inclusive, `>= 0`, `>= minPrice`) |
+| `page` | `integer` | No | `0` | Zero-based page index (`>= 0`) |
+| `size` | `integer` | No | `10` | Page size (`1` to `100`) |
+| `sortBy` | `string` | No | `name` | Sort field: `name` or `price` |
+| `direction` | `string` | No | `asc` | Sort direction: `asc` or `desc` |
+
+#### Example Request
+
+```http
+GET /products?keyword=phone&category=electronics&minPrice=500&maxPrice=50000&page=0&size=10&sortBy=price&direction=asc
+```
+
+#### Example Success Response (`200 OK`)
+
+```json
+{
+  "content": [
+    {
+      "id": 1,
+      "name": "Alpha Phone",
+      "description": "Entry smartphone",
+      "price": 600.00,
+      "sku": "SKU-1",
+      "stockQuantity": 20,
+      "categoryId": 1
+    },
+    {
+      "id": 2,
+      "name": "Pro Phone Max",
+      "description": "Flagship smartphone",
+      "price": 1500.00,
+      "sku": "SKU-2",
+      "stockQuantity": 15,
+      "categoryId": 1
+    }
+  ],
+  "page": 0,
+  "size": 10,
+  "totalElements": 2,
+  "totalPages": 1,
+  "first": true,
+  "last": true,
+  "empty": false,
+  "sortBy": "price",
+  "direction": "asc"
+}
+```
+
+#### Example Validation Error Response (`400 Bad Request`)
+
+```json
+{
+  "message": "Minimum price must not be greater than maximum price"
+}
+```
+
+### 2. Other Product Endpoints
+
+- `GET /products/{id}` — Get a product by ID
+- `GET /products?categoryId={categoryId}` — Get products by category ID
+- `POST /products` — Create a new product
+- `PUT /products/{id}` — Update an existing product
+- `DELETE /products/{id}` — Delete a product
+
+---
+
 ## 🗺️ Next Steps
 
 - Check GitHub Issues
