@@ -4,6 +4,7 @@ import com.openspringlab.ecommerce.dto.category.CategoryResponse;
 import com.openspringlab.ecommerce.dto.category.CreateCategoryRequest;
 import com.openspringlab.ecommerce.dto.category.UpdateCategoryRequest;
 import com.openspringlab.ecommerce.service.CategoryService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +31,7 @@ public class CategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoryResponse> create(@RequestBody CreateCategoryRequest request) {
+    public ResponseEntity<CategoryResponse> create(@Valid @RequestBody CreateCategoryRequest request) {
         CategoryResponse category = categoryService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(category);
     }
@@ -38,7 +39,7 @@ public class CategoryController {
     @PutMapping("/{id}")
     public ResponseEntity<CategoryResponse> update(
             @PathVariable Long id,
-            @RequestBody UpdateCategoryRequest request) {
+            @Valid @RequestBody UpdateCategoryRequest request) {
         CategoryResponse category = categoryService.update(id, request);
         return ResponseEntity.ok(category);
     }

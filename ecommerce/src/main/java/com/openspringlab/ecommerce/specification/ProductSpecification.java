@@ -12,9 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * JPA Specifications for building dynamic Product search and filter queries.
- */
 public final class ProductSpecification {
 
     private static final char LIKE_ESCAPE_CHAR = '\\';

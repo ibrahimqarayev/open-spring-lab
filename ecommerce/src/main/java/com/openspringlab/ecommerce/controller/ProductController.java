@@ -5,6 +5,7 @@ import com.openspringlab.ecommerce.dto.product.CreateProductRequest;
 import com.openspringlab.ecommerce.dto.product.ProductResponse;
 import com.openspringlab.ecommerce.dto.product.ProductSearchCriteria;
 import com.openspringlab.ecommerce.dto.product.UpdateProductRequest;
+import jakarta.validation.Valid;
 import com.openspringlab.ecommerce.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -56,7 +57,7 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductResponse> create(@RequestBody CreateProductRequest request) {
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductRequest request) {
         ProductResponse product = productService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(product);
     }
@@ -64,7 +65,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponse> update(
             @PathVariable Long id,
-            @RequestBody UpdateProductRequest request) {
+            @Valid @RequestBody UpdateProductRequest request) {
         ProductResponse product = productService.update(id, request);
         return ResponseEntity.ok(product);
     }
