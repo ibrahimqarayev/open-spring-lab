@@ -4,6 +4,7 @@ import com.openspringlab.ecommerce.dto.order.CreateOrderRequest;
 import com.openspringlab.ecommerce.dto.order.OrderResponse;
 import com.openspringlab.ecommerce.dto.order.UpdateOrderRequest;
 import com.openspringlab.ecommerce.dto.order.item.CreateOrderItemRequest;
+import com.openspringlab.ecommerce.exception.InsufficientStockException;
 import com.openspringlab.ecommerce.exception.OrderNotFoundException;
 import com.openspringlab.ecommerce.exception.ProductNotFoundException;
 import com.openspringlab.ecommerce.mapper.OrderItemMapper;
@@ -62,16 +63,13 @@ public class OrderService {
             }
         }
 
+        validateStock(createOrderRequest.getItems(), productMap);
+
         Order order = new Order();
         BigDecimal totalPrice = BigDecimal.ZERO;
 
         for (CreateOrderItemRequest item : createOrderRequest.getItems()) {
             Product product = productMap.get(item.getProductId());
-
-            // Optional: Validate stock
-            if (product.getStockQuantity() < item.getQuantity()) {
-                throw new RuntimeException("Insufficient stock");
-            }
 
             OrderItem orderItem = orderItemMapper.toEntity(item);
             orderItem.setOrder(order);
@@ -120,6 +118,8 @@ public class OrderService {
             }
         }
 
+        validateStock(updateOrderRequest.getItems(), productMap);
+
         // Remove items not in the update request
         order.getOrderItems().removeIf(
                 item -> !productIds.contains(item.getProduct().getId())
@@ -154,6 +154,19 @@ public class OrderService {
         order.setTotalAmount(totalPrice);
 
         return orderMapper.toDto(orderRepository.save(order));
+    }
+
+    private void validateStock(List<CreateOrderItemRequest> items, Map<Long, Product> products) {
+        Map<Long, Long> requestedQuantities = items.stream()
+                .collect(Collectors.groupingBy(CreateOrderItemRequest::getProductId,
+                        Collectors.summingLong(CreateOrderItemRequest::getQuantity)));
+
+        for (CreateOrderItemRequest item : items) {
+            Long productId = item.getProductId();
+            if (products.get(productId).getStockQuantity() < requestedQuantities.get(productId)) {
+                throw new InsufficientStockException("Insufficient stock for product with id " + productId);
+            }
+        }
     }
 
     public void delete(Long id) {
