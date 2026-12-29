@@ -150,7 +150,30 @@ GET /products?keyword=phone&category=electronics&minPrice=500&maxPrice=50000&pag
 
 ```json
 {
-  "message": "Minimum price must not be greater than maximum price"
+  "timestamp": "2026-12-29T12:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Minimum price must not be greater than maximum price",
+  "path": "/products",
+  "details": []
+}
+```
+
+Validation errors include field-level details:
+
+```json
+{
+  "timestamp": "2026-12-29T12:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "name: must not be blank",
+  "path": "/categories",
+  "details": [
+    {
+      "field": "name",
+      "message": "must not be blank"
+    }
+  ]
 }
 ```
 

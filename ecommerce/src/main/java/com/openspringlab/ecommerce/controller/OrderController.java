@@ -4,7 +4,9 @@ import com.openspringlab.ecommerce.dto.order.CreateOrderRequest;
 import com.openspringlab.ecommerce.dto.order.OrderResponse;
 import com.openspringlab.ecommerce.dto.order.UpdateOrderRequest;
 import com.openspringlab.ecommerce.service.OrderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,13 +29,13 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> create(@RequestBody CreateOrderRequest createOrderRequest) {
-        return ResponseEntity.ok(orderService.create(createOrderRequest));
+    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest createOrderRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.create(createOrderRequest));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<OrderResponse> updateOrderItems(@PathVariable Long id,
-                                                          @RequestBody UpdateOrderRequest updateOrderRequest) {
+                                                          @Valid @RequestBody UpdateOrderRequest updateOrderRequest) {
         OrderResponse orderResponse = orderService.update(id, updateOrderRequest);
         return ResponseEntity.ok(orderResponse);
     }
